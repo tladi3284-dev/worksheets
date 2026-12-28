@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="2학년 1학기 덧셈과 뺄셈 문제지를 만들어 인쇄하세요.">
+  <title>2학년 덧셈과 뺄셈 | 학습지 모음</title>
+  <style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #f4f1ea; color: #333; font: 14px/1.5 NanumGothic, "Nanum Gothic", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+[hidden] { display: none !important; }
+a:focus-visible, button:focus-visible, select:focus-visible { outline: 3px solid #0088cc; outline-offset: 2px; }
+.bar { background: #2f353d; }
+.bar-inner, .main { width: min(100% - 24px, 794px); margin-inline: auto; }
+.bar-inner { display: flex; align-items: center; gap: 24px; min-height: 48px; }
+.bar a { color: #fff; font-size: 17px; font-weight: 700; text-decoration: none; padding-block: 10px; }
+.bar button { border: 0; background: none; color: #a5abb1; font: inherit; font-size: 16px; min-height: 44px; padding: 0 6px; cursor: pointer; }
+.bar button[aria-pressed="true"] { color: #fff; }
+.main { position: relative; margin-block: 28px 48px; }
+.picker { background: #fff; border: 1px solid #ddd; border-radius: 4px; padding: 8px 8px 18px; margin-bottom: 11px; }
+.tab { border-bottom: 1px solid #ddd; margin-bottom: 15px; }
+.tab span { display: inline-block; margin: 0 0 -1px 8px; padding: 8px 12px; border: 1px solid #ddd; border-bottom-color: #fff; border-radius: 4px 4px 0 0; color: #555; background: #fff; }
+.choices { display: grid; grid-template-columns: 275px minmax(0, 1fr); gap: 20px; padding-inline: 10px; align-items: center; }
+.unit { margin: 0; text-align: center; }
+.choices select { width: 100%; min-height: 44px; padding: 4px 8px; font: inherit; color: #333; background: linear-gradient(#fff, #e6e6e6); border: 1px solid #bbb; border-radius: 4px; }
+.paper { background: #fff; border: 1px solid #ddd; }
+.paper svg { display: block; width: 100%; height: auto; }
+.actions { position: absolute; left: calc(100% + 9px); top: 121px; width: 120px; display: grid; gap: 5px; }
+.actions button { min-height: 44px; border: 1px solid #bbb; border-radius: 4px; font: inherit; color: #333; background: linear-gradient(#fff, #e6e6e6); cursor: pointer; }
+.actions .blue { color: #fff; border-color: #0044cc; background: linear-gradient(#0077cc, #0044cc); }
+.actions .kakao { background: #fee500; border-color: #e0ca00; color: #191919; font-weight: 700; }
+.actions button:disabled { opacity: .55; cursor: default; }
+.actions p { margin: 4px 0 0; font-size: 12px; }
+@media (max-width: 1070px) {
+  .main { margin-top: 14px; }
+  .actions { position: static; width: auto; grid-template-columns: repeat(6, 1fr); margin-bottom: 11px; }
+  .actions button { grid-column: span 2; }
+  .actions button:nth-of-type(n + 4) { grid-column: span 3; }
+  .actions p { grid-column: 1 / -1; margin: 0; }
+}
+@media (max-width: 600px) {
+  .choices { grid-template-columns: minmax(0, 1fr); gap: 8px; padding-inline: 4px; }
+  .choices select { font-size: 16px; }
+  .bar-inner { gap: 12px; }
+}
+@page { size: A4; margin: 0; }
+@media print {
+  body { background: #fff; }
+  .bar, .picker, .actions, h1 { display: none !important; }
+  .main { width: 210mm; margin: 0; }
+  .paper { border: 0; width: 210mm; height: 296.5mm; overflow: hidden; padding: 9.8mm 0 0 9.8mm; break-inside: avoid; }
+  .paper svg { width: 190.4mm; }
+}
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <div class="bar-inner">
+      <a href="../">학습지 모음</a>
+      <button type="button" id="nav-sheet" aria-pressed="true">문제지</button>
+      <button type="button" id="nav-answer" aria-pressed="false">정답지</button>
+    </div>
+  </header>
+  <main class="main">
+    <h1 class="sr">2학년 1학기 덧셈과 뺄셈 문제지</h1>
+    <div class="picker">
+      <div class="tab"><span>2학년</span></div>
+      <div class="choices">
+        <p class="unit"><strong>1학기</strong> 3. 덧셈과 뺄셈</p>
+        <select id="type" aria-label="문제 유형"></select>
+      </div>
+    </div>
+    <div class="actions" role="group" aria-label="문제지 동작">
+      <button type="button" class="blue" id="print">출력하기</button>
+      <button type="button" class="blue" id="show-answer">정답지</button>
+      <button type="button" id="new-sheet">다른 문제지</button>
+      <button type="button" class="kakao" id="share-image">카톡 공유</button>
+      <button type="button" id="save-pdf">PDF 저장</button>
+      <p id="status" role="status"></p>
+    </div>
+    <div class="paper" id="paper"></div>
+  </main>
+
+  <script id="generator">
+(function (global) {
+  "use strict";
+
+  const GRADE = "2학년 1학기";
+  const UNIT = "3.덧셈과 뺄셈";
+  const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+  function shuffle(list) {
+    const a = list.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = randInt(0, i);
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  // carry: 일의 자리에서 받아올림이나 받아내림이 있는지
+  function steps(first, rest) {
+    let v = first;
+    return rest.map(([op, b]) => {
+      const carry = op === "+" ? (v % 10) + (b % 10) > 9 : v % 10 < b % 10;
+      v = op === "+" ? v + b : v - b;
+      return { op, carry, v };
+    });
+  }
+
+  const one = ([s]) => s.carry && s.v <= 99;
+  const once = ([s]) => (s.op === "+" ? s.carry !== s.v > 99 : s.carry);
+  const twice = ([s]) => s.carry && s.v > 99;
+  const any = ([s]) => s.carry || s.v > 99;
+  const some = (list) => list.some((s) => s.carry);
+  const every = (list) => list.every((s) => s.carry) && list[0].v <= 99;
+
+  // mark: 1번 번호의 가로 위치(원본 실측)
+  // ops: 한 장에 고르게 섞을 기호 묶음, digits: 뒤에 오는 수의 자릿수
+  const type = (name, note, level, ops, digits, rule, mark) => ({
+    name, note, level, ops, digits, rule, mark,
+    layout: level === "A" ? "vertical" : "line",
+    count: ops[0].length === 2 && digits === 2 ? 20 : 24,
+  });
+  const UP = "(받아올림 있음)";
+  const DOWN = "(받아내림 있음)";
+  const BOTH = "(받아올림/내림 있음)";
+  const MIX = ["++", "--", "+-", "-+"];
+  const TYPES = [
+    type("몇십 몇 + 몇", UP, "A", ["+"], 1, one, 45),
+    type("몇십 몇 + 몇", UP, "B", ["+"], 1, one, 50),
+    type("몇십 몇 + 몇십 몇", "(받아올림 1번)", "A", ["+"], 2, once, 33.5),
+    type("몇십 몇 + 몇십 몇", "(받아올림 1번)", "B", ["+"], 2, once, 37),
+    type("몇십 몇 + 몇십 몇", "(받아올림 2번)", "A", ["+"], 2, twice, 33.5),
+    type("몇십 몇 + 몇십 몇", "(받아올림 2번)", "B", ["+"], 2, twice, 37),
+    type("몇십 몇 - 몇", DOWN, "A", ["-"], 1, one, 45),
+    type("몇십 몇 - 몇", DOWN, "B", ["-"], 1, one, 53),
+    type("몇십 몇 - 몇십 몇", "(받아내림 1번)", "A", ["-"], 2, once, 33.5),
+    type("몇십 몇 - 몇십 몇", "(받아내림 1번)", "B", ["-"], 2, once, 47),
+    type("몇십 몇 ± 몇", BOTH, "A", ["+", "-"], 1, one, 45),
+    type("몇십 몇 ± 몇", BOTH, "B", ["+", "-"], 1, one, 50),
+    type("몇십 몇 ± 몇십 몇", "", "A", ["+", "-"], 2, any, 33.5),
+    type("몇십 몇 ± 몇십 몇", "", "B", ["+", "-"], 2, any, 37),
+    type("몇십 몇 + 몇 + 몇", UP, "", ["++"], 1, some, 30),
+    type("몇십 몇 - 몇 - 몇", DOWN, "", ["--"], 1, some, 36),
+    type("몇십 몇 + 몇 - 몇 / 몇십 몇 - 몇 + 몇", "", "", ["+-", "-+"], 1, some, 33),
+    type("몇십 몇 ± 몇 ± 몇", "", "", MIX, 1, some, 40),
+    type("몇십 몇 ± 몇십 몇 ± 몇십 몇", "", "", MIX, 2, every, 86),
+  ];
+
+  function makeProblem(spec, ops) {
+    for (;;) {
+      const first = randInt(11, 99);
+      const rest = [...ops].map((op) => [op, spec.digits === 1 ? randInt(1, 9) : randInt(11, 99)]);
+      const list = steps(first, rest);
+      if (list.every((s) => s.v > 0) && spec.rule(list)) return { first, rest, answer: list.at(-1).v };
+    }
+  }
+
+  function generateSheet(index, previous) {
+    const spec = TYPES[index];
+    for (;;) {
+      const order = shuffle(Array.from({ length: spec.count }, (_, i) => spec.ops[i % spec.ops.length]));
+      const seen = new Set();
+      const problems = order.map((ops) => {
+        for (;;) {
+          const p = makeProblem(spec, ops);
+          const key = `${p.first}${p.rest.flat().join("")}`;
+          if (!seen.has(key)) return seen.add(key), p;
+        }
+      });
+      const signature = `${index}:${[...seen].join(",")}`;
+      if (signature !== previous) return { index, spec, problems, signature };
+    }
+  }
+
+  const SHEET = { w: 794, h: 1097 };
+  const PAGE = { x: -40.7, y: -40.7, w: 875.6, h: (875.6 * 297) / 210 };
+  const KO = "NanumGothic, 'Nanum Gothic', 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif";
+  const NUM = "Arial, Helvetica, sans-serif";
+  const BLUE = "#0064cd";
+  const INK = "#333";
+
+  function text(x, y, value, { size = 24, fill = INK, anchor = "middle", font = NUM, weight = 400 } = {}) {
+    return `<text x="${x}" y="${y}" font-family="${font}" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}">${value}</text>`;
+  }
+
+  function numberMark(x, y, n) {
+    return `<circle cx="${x}" cy="${y}" r="8.2" fill="none" stroke="#000"/>${text(x, y + 4, n, { size: 11 })}`;
+  }
+
+  function vertical(p, i, spec, solved) {
+    const x = Math.floor(i / 6) * 198.4;
+    const y = (i % 6) * 160.15;
+    const wide = spec.digits === 2;
+    const right = x + (wide ? 135.3 : 122.5);
+    const left = x + (wide ? 51.5 : 63);
+    const [op, b] = p.rest[0];
+    const digits = (value, baseline, fill) => [...String(value)].reverse().map((d, k) => text(right - 24 * k, baseline, d, { fill })).join("");
+    let out = numberMark(x + spec.mark, y + 168, i + 1);
+    out += digits(p.first, y + 212) + text(left + 12, y + 246, op) + digits(b, y + 246);
+    out += `<path d="M${left} ${y + 255}H${right + 12}" stroke="#000" stroke-width="2"/>`;
+    if (!solved) return out;
+    const small = (k, value) => text(right - 24 * k, y + 178, value, { size: 16, fill: BLUE });
+    const [s] = steps(p.first, p.rest);
+    if (op === "+") {
+      if (s.carry) out += small(1, 1);
+      if (s.v > 99) out += small(2, 1);
+    } else if (s.carry) {
+      out += small(1, Math.floor(p.first / 10) - 1) + small(0, 10);
+      out += `<path d="M${right - 32} ${y + 204}h16" stroke="${INK}" stroke-width="2"/>`;
+    }
+    return `${out}<g data-answer="${p.answer}">${digits(p.answer, y + 281, BLUE)}</g>`;
+  }
+
+  function line(p, i, spec, solved) {
+    const two = spec.count === 20;
+    const rows = two ? 10 : 8;
+    const x = Math.floor(i / rows) * (two ? 396.5 : 264.3) + spec.mark;
+    const y = (i % rows) * (two ? 94.8 : 118.5);
+    const question = `${p.first}${p.rest.map(([op, b]) => ` ${op} ${b}`).join("")} =`;
+    const answer = solved ? `<tspan dx="10" fill="${BLUE}" data-answer="${p.answer}">${p.answer}</tspan>` : "";
+    return numberMark(x, y + 168, i + 1) + text(x + 18, y + 175.6, question + answer, { anchor: "start" });
+  }
+
+  // 글꼴마다 글자 폭이 달라 등급 표시의 자리는 실제 폭으로 정한다.
+  function textWidth(value, size) {
+    const ctx = global.document?.createElement("canvas").getContext("2d");
+    if (!ctx) return value.length * size * 0.8;
+    ctx.font = `${size}px ${KO}`;
+    return ctx.measureText(value).width;
+  }
+
+  function header(spec) {
+    const ko = (x, y, value, size, more = {}) => text(x, y, value, { size, font: KO, anchor: "start", ...more });
+    const task = { "+": "덧셈을", "-": "뺄셈을" }[spec.ops.length === 1 && spec.ops[0].length === 1 ? spec.ops[0] : ""] || "계산을";
+    const note = spec.note ? `<tspan dx="5" font-size="12">${spec.note}</tspan>` : "";
+    const end = 136 + textWidth(spec.name, 17) + (spec.note ? 5 + textWidth(spec.note, 12) : 0) + 5;
+    const level = spec.level ? `<rect x="${end}" y="68" width="27" height="17" rx="8.5" fill="#999"/>${text(end + 13.5, 81, spec.level, { size: 11.8, fill: "#fff", weight: 700 })}` : "";
+    return `<path d="M.5 .5H793.5V93.5H.5ZM131.5 .5V93.5" fill="none" stroke="#333"/>`
+      + ko(66, 54, "학습지 모음", 20, { anchor: "middle", weight: 700 })
+      + ko(136, 23, GRADE, 14) + ko(136, 53, UNIT, 21)
+      + ko(136, 81, spec.name + note, 17) + level
+      + ko(10, 120, `${task} 하세요.`, 17.3, { weight: 700 });
+  }
+
+  function sheetSvg(sheet, showAnswer, page = false) {
+    const { spec, problems } = sheet;
+    const box = page ? PAGE : { x: 0, y: 0, ...SHEET };
+    const draw = spec.layout === "vertical" ? vertical : line;
+    const label = `${GRADE} ${UNIT} ${spec.name} ${spec.level} ${showAnswer ? "정답지" : "문제지"}`;
+    const size = page ? ` width="1654" height="2339"` : "";
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box.x} ${box.y} ${box.w} ${box.h}"${size} role="img" aria-label="${label}">${header(spec)}${problems.map((p, i) => draw(p, i, spec, showAnswer || i === 0)).join("")}</svg>`;
+  }
+
+  global.Calc2 = { TYPES, generateSheet, sheetSvg };
+})(window);
+  </script>
+  <script id="app">
+document.addEventListener("DOMContentLoaded", function () {
+  const $ = (selector) => document.querySelector(selector);
+  const { TYPES, generateSheet, sheetSvg } = window.Calc2;
+  const KEY = "calc2-type";
+  const typeSelect = $("#type");
+  const statusMessage = $("#status");
+  let sheet = null;
+  let showing = false;
+
+  function store(value) {
+    try { return value === undefined ? localStorage.getItem(KEY) : localStorage.setItem(KEY, value); } catch { return null; }
+  }
+
+  function render() {
+    $("#paper").innerHTML = sheetSvg(sheet, showing);
+    $("#show-answer").textContent = showing ? "문제지" : "정답지";
+    $("#nav-sheet").setAttribute("aria-pressed", String(!showing));
+    $("#nav-answer").setAttribute("aria-pressed", String(showing));
+    statusMessage.textContent = showing ? "정답지를 보고 있습니다." : "문제지를 보고 있습니다.";
+  }
+
+  function setView(answer) {
+    showing = answer;
+    render();
+  }
+
+  function newSheet() {
+    sheet = generateSheet(Number(typeSelect.value), sheet?.signature);
+    setView(false);
+  }
+
+  function toBlob(canvas, type, quality) {
+    return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("이미지를 만들 수 없습니다."))), type, quality));
+  }
+
+  async function renderCanvas() {
+    const url = URL.createObjectURL(new Blob([sheetSvg(sheet, showing, true)], { type: "image/svg+xml;charset=utf-8" }));
+    try {
+      const image = await new Promise((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = () => reject(new Error("문제지 그림을 불러오지 못했습니다."));
+        el.src = url;
+      });
+      const canvas = document.createElement("canvas");
+      [canvas.width, canvas.height] = [1654, 2339];
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      return canvas;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  // A4 한 쪽에 JPEG 한 장을 채운 PDF
+  async function buildPdf(canvas) {
+    const jpeg = await toBlob(canvas, "image/jpeg", 0.95);
+    const [w, h] = [595.276, 841.89];
+    const content = `q ${w} 0 0 ${h} 0 0 cm /Im0 Do Q`;
+    const objects = [
+      ["<</Type/Catalog/Pages 2 0 R>>"],
+      ["<</Type/Pages/Kids[3 0 R]/Count 1>>"],
+      [`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${w} ${h}]/Resources<</XObject<</Im0 5 0 R>>>>/Contents 4 0 R>>`],
+      [`<</Length ${content.length}>>\nstream\n${content}\nendstream`],
+      [`<</Type/XObject/Subtype/Image/Width ${canvas.width}/Height ${canvas.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpeg.size}>>\nstream\n`, jpeg, "\nendstream"],
+    ];
+    const parts = ["%PDF-1.4\n"];
+    let offset = parts[0].length;
+    const offsets = objects.map((body, i) => {
+      const start = offset;
+      const chunk = [`${i + 1} 0 obj\n`, ...body, "\nendobj\n"];
+      parts.push(...chunk);
+      offset += chunk.reduce((sum, part) => sum + (typeof part === "string" ? part.length : part.size), 0);
+      return start;
+    });
+    const rows = offsets.map((value) => `${String(value).padStart(10, "0")} 00000 n \n`).join("");
+    parts.push(`xref\n0 6\n0000000000 65535 f \n${rows}trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${offset}\n%%EOF\n`);
+    return new Blob(parts, { type: "application/pdf" });
+  }
+
+  function download(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+
+  const fileName = (extension) => `2학년-덧셈과-뺄셈-${Number(typeSelect.value) + 1}번-${showing ? "정답지" : "문제지"}.${extension}`;
+
+  async function run(message, task) {
+    const controls = document.querySelectorAll("button, select");
+    for (const c of controls) c.disabled = true;
+    statusMessage.textContent = message;
+    try {
+      statusMessage.textContent = await task();
+    } catch (error) {
+      statusMessage.textContent = `파일을 만들지 못했습니다: ${error.message}`;
+    } finally {
+      for (const c of controls) c.disabled = false;
+    }
+  }
+
+  $("#share-image").addEventListener("click", () => run("공유할 이미지를 준비하고 있습니다.", async () => {
+    const file = new File([await toBlob(await renderCanvas(), "image/png")], fileName("png"), { type: "image/png" });
+    if (navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: "2학년 덧셈과 뺄셈" });
+        return "공유 창을 닫았습니다.";
+      } catch (error) {
+        if (error.name === "AbortError") return "공유를 취소했습니다.";
+      }
+    }
+    download(file, file.name);
+    return "이미지를 저장했습니다. 카카오톡 채팅방에 첨부해 보내세요.";
+  }));
+  $("#save-pdf").addEventListener("click", () => run("PDF를 만들고 있습니다.", async () => {
+    download(await buildPdf(await renderCanvas()), fileName("pdf"));
+    return "PDF를 저장했습니다.";
+  }));
+
+  TYPES.forEach((t, i) => typeSelect.add(new Option(`${i + 1}) ${[t.name, t.note, t.level].filter(Boolean).join(" ")}`, i)));
+  const saved = Number(store());
+  typeSelect.value = TYPES[saved] ? saved : 0;
+  typeSelect.addEventListener("change", () => {
+    store(typeSelect.value);
+    newSheet();
+  });
+  $("#new-sheet").addEventListener("click", newSheet);
+  $("#show-answer").addEventListener("click", () => setView(!showing));
+  $("#nav-sheet").addEventListener("click", () => setView(false));
+  $("#nav-answer").addEventListener("click", () => setView(true));
+  $("#print").addEventListener("click", () => window.print());
+  newSheet();
+});
+  </script>
+</body>
+</html>
