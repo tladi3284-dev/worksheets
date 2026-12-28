@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="수학과 음악 문제지를 골라 만들고 인쇄하세요.">
+  <meta property="og:title" content="학습지 모음">
+  <meta property="og:description" content="덧셈·뺄셈 문제지와 계이름 문제지를 만들어요.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tladi3284-dev.github.io/worksheets/">
+  <meta property="og:image" content="https://tladi3284-dev.github.io/worksheets/thumbs/math.png">
+  <title>학습지 모음</title>
+  <style>
+:root {
+  color-scheme: light;
+  font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  color: #24231f;
+  background: #f8f7f2;
+  font-synthesis: none;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  line-height: 1.65;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+a:focus-visible, button:focus-visible { outline: 3px solid #23664f; outline-offset: 4px; }
+.wrap { width: min(100% - 48px, 1120px); margin-inline: auto; }
+.site-header { border-bottom: 1px solid #deded6; }
+.header-inner { min-height: 72px; display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+.brand { text-decoration: none; font-weight: 700; font-size: 19px; background: none; border: 0; padding: 0; font-family: inherit; color: inherit; cursor: pointer; }
+.brand span { color: #24674f; font-size: 25px; padding-right: 4px; }
+nav a { font-size: 14px; text-decoration: none; }
+nav a:hover { text-decoration: underline; text-underline-offset: 5px; }
+.hero { min-height: 592px; display: grid; grid-template-columns: 1fr 0.9fr; gap: 72px; align-items: center; padding-block: 64px; }
+.intro { padding-block: 24px; min-width: 0; }
+.eyebrow { color: #23664f; font-size: 14px; font-weight: 700; margin: 0 0 20px; }
+h1, h2, h3, p, figure { margin-top: 0; }
+h1 { font-size: clamp(2.2rem, 1.5rem + 2.8vw, 4rem); line-height: 1.22; letter-spacing: -0.02em; margin-bottom: 24px; }
+.lead { max-width: 31rem; color: #5b5c55; font-size: 17px; line-height: 1.8; margin-bottom: 32px; }
+.primary { display: inline-flex; gap: 32px; align-items: center; justify-content: space-between; min-height: 52px; padding: 12px 20px; background: #23664f; color: #fff; border-radius: 8px; text-decoration: none; font-weight: 700; }
+.primary:hover { background: #194f3d; }
+.hero-note { margin: 16px 0 0; font-size: 13px; color: #686a62; }
+.hero-preview { margin: 0; background: #e6ece4; padding: 32px 48px 20px; min-width: 0; }
+.hero-preview img { width: min(100%, 300px); margin-inline: auto; box-shadow: 0 8px 24px #29382e26; }
+.hero-preview figcaption { margin-top: 16px; text-align: center; font-size: 13px; color: #44594c; }
+.collection { background: #fff; padding-block: 80px; }
+.section-heading { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 32px; }
+.section-heading .eyebrow { margin-bottom: 8px; }
+.section-heading h2 { font-size: clamp(1.75rem, 1.3rem + 1vw, 2.25rem); line-height: 1.35; margin-bottom: 0; }
+.section-heading > p { color: #666861; font-size: 14px; margin-bottom: 4px; }
+.worksheet-list { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; }
+.worksheet { display: grid; grid-template-columns: minmax(120px, 0.8fr) 1fr; min-width: 0; background: #f8f8f5; border: 1px solid #e8e9e3; }
+.sheet-thumb { padding: 24px; background: #ecefe9; display: flex; align-items: center; }
+.sheet-thumb img { width: 100%; box-shadow: 0 4px 12px #242b231c; }
+.sheet-info { padding: 28px 24px; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.sheet-number { color: #23664f; font-size: 12px; font-weight: 700; margin-bottom: 16px; }
+.sheet-info h3 { font-size: 20px; line-height: 1.45; margin-bottom: 12px; }
+.sheet-info > p:not(.sheet-number) { color: #666861; font-size: 14px; margin-bottom: 24px; }
+.document-link { margin-top: auto; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; color: #205a46; font-size: 14px; font-weight: 700; text-underline-offset: 4px; background: none; border: 0; padding: 0; font-family: inherit; cursor: pointer; text-align: left; text-decoration: underline; }
+.document-link + .document-link { margin-top: 4px; }
+.printing { display: flex; gap: 32px; align-items: baseline; margin-top: 40px; padding: 24px; background: #f5f5f1; }
+.printing h2 { flex: 0 0 auto; font-size: 15px; margin: 0; }
+.printing p { color: #5b5c55; font-size: 14px; margin: 0; }
+.footer { padding-block: 32px; color: #73756d; font-size: 13px; }
+.footer span { padding-inline: 8px; }
+[hidden] { display: none !important; }
+@media (max-width: 760px) {
+  .wrap { width: min(100% - 32px, 540px); }
+  .header-inner { min-height: 64px; }
+  .hero { grid-template-columns: 1fr; gap: 32px; padding-block: 48px; }
+  .intro { padding: 0; }
+  .hero-preview { padding: 24px 32px 16px; }
+  .hero-preview img { width: min(100%, 240px); }
+  .collection { padding-block: 56px; }
+  .section-heading { display: block; }
+  .section-heading > p { margin: 12px 0 0; }
+  .worksheet-list { grid-template-columns: 1fr; }
+  .printing { display: block; }
+  .printing h2 { margin-bottom: 8px; }
+}
+@media (max-width: 380px) {
+  .worksheet { grid-template-columns: 1fr; }
+  .sheet-thumb img { max-width: 180px; margin-inline: auto; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+
+  </style>
+  <style>
+.site-header nav a + a { margin-left: 16px; }
+.hub-intro { padding-block: 40px 28px; }
+.hub-intro h1 { margin: 0 0 12px; }
+.hub-intro p { margin: 0; }
+.collection { padding-block: 36px; }
+.collection + .collection { padding-top: 0; }
+.section-heading { margin-bottom: 20px; }
+.sheet-thumb img { display: block; width: 100%; height: auto; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./">학습지 모음</a>
+      <nav aria-label="분류"><a href="#math">수학</a> <a href="#music">음악</a></nav>
+    </div>
+  </header>
+  <main>
+    <div class="hub-intro wrap">
+      <h1>학습지 모음</h1>
+      <p>분류에서 문제지를 고르면 새 문제를 만들 수 있어요.</p>
+    </div>
+    <section class="collection" id="math" aria-labelledby="math-title">
+      <div class="wrap">
+        <div class="section-heading"><h2 id="math-title">수학</h2></div>
+        <ul class="worksheet-list">
+          <li class="worksheet">
+            <div class="sheet-thumb"><img src="thumbs/math.png" alt="" width="595" height="842"></div>
+            <div class="sheet-info">
+              <h3>덧셈·뺄셈 문제지</h3>
+              <p>덧셈, 뺄셈, 혼합 중에서 골라요. 한 장에 10문제입니다.</p>
+              <a class="document-link" href="math/">덧셈·뺄셈 열기 <span aria-hidden="true">→</span></a>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+    <section class="collection" id="music" aria-labelledby="music-title">
+      <div class="wrap">
+        <div class="section-heading"><h2 id="music-title">음악</h2></div>
+        <ul class="worksheet-list">
+          <li class="worksheet">
+            <div class="sheet-thumb"><img src="thumbs/note.png" alt="" width="595" height="842"></div>
+            <div class="sheet-info">
+              <h3>계이름 문제지</h3>
+              <p>높은음자리표와 낮은음자리표의 음표를 읽어요.</p>
+              <a class="document-link" href="note/">계이름 열기 <span aria-hidden="true">→</span></a>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
